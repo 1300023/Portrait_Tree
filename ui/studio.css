@@ -1,0 +1,79 @@
+#angles{gap:7px}
+#angles.hasViews{background:var(--tint);border-color:#d7d0fb;color:var(--accent)}
+#angleDialog{width:492px}
+#angleDialog.receiving{box-shadow:inset 0 0 0 3px var(--accent),0 22px 90px #29234147}
+#viewRows{margin:18px 0 12px}
+.viewRow{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.viewRow img{width:48px;height:48px;border-radius:10px;object-fit:cover}
+.viewRow div{min-width:0;flex:1}
+.viewRow b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:590}
+.viewRow span,.viewState{display:block;color:var(--muted);font-size:12px;line-height:1.4;margin-top:3px}
+#viewFeedback{color:#8f4a16;font-size:13px;white-space:pre-line;line-height:1.4;margin-top:12px;overflow-wrap:anywhere}
+#viewFeedback:empty{display:none}
+#angleDialog .note{font-size:13px}
+#angleDialog #addViews{width:100%;height:39px}
+#angleDialog #addViews i{display:block}
+.studioPanel{display:none;border-bottom:0}
+aside[data-view=edit] #brushPanel,aside[data-view=print] #printPanel{display:block}
+aside:is([data-view=edit],[data-view=print]) section:not(.studioPanel){display:none}
+#editSurface{position:absolute;left:50%;top:50%;box-shadow:0 6px 24px #23294226;cursor:crosshair;touch-action:none}
+#editImage,#marks{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#marks{opacity:.55}
+#brushCursor{position:absolute;pointer-events:none;border:1px solid white;box-shadow:0 0 0 1px #201551b3,inset 0 0 0 1px #2015519c;border-radius:50%;transform:translate(-50%,-50%)}
+#stage:not([data-view=edit]) #editSurface,#stage[data-view=edit] #dims{display:none}
+#stage[data-view=print] #canvas{display:block}
+#stage[data-view=print] #finish{display:flex}
+#stage[data-view=edit] #alert{top:auto;bottom:75px}
+#stage[data-view=edit] #scene{cursor:default}
+#stage[data-view=edit] #scene:active #editSurface{cursor:crosshair}
+.studioPanel .heading{height:28px}
+.studioPanel h2{font-size:17px}
+.studioPanel h3{margin:20px 0 10px;font-size:14px;font-weight:580}
+.brushes{display:flex;gap:6px}
+.brushes button{flex:1;gap:7px;flex-direction:column;border:1px solid #dfdfe8;border-radius:11px;padding:13px 0 10px;font-size:12px;color:#535665}
+.brushes button:hover{border-color:var(--accent)}
+.brushes button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 .45px var(--accent);background:#f5f3ff}
+.brushes svg{width:22px;height:22px}
+.note{font-size:12.5px;line-height:1.5;color:var(--muted);margin:14px 0 0}
+#brushNote{background:#f5f4fb;padding:12px;border-radius:10px;color:#5f5c77}
+.studioPanel .rule{height:1px;background:var(--line);margin:20px 0}
+.studioPanel .above{margin-top:16px}
+.studioPanel output,#mixText{color:var(--accent);font-weight:550;font-size:13px;font-variant-numeric:tabular-nums}
+.studioPanel input[type=range],#mixBox input{margin-top:10px}
+.history .btn{flex:1;height:36px;font-size:13px;padding:0 8px;gap:5px}
+.studioPanel strong{font-weight:600}
+.studioPanel .done{white-space:nowrap}
+#printPanel select{min-width:106px;border:1px solid var(--line);font-weight:560}
+#printPanel label.above{margin-top:11px}
+.layerBox{margin:18px 0 22px;background:#f4f3fc;border-radius:12px;padding:14px}
+.layerBox .row:last-child{margin-top:10px;font-size:12px;color:var(--muted)}
+.layerBox button{font-size:12px}
+.riskRow{margin-top:12px;font-size:13px;display:flex;align-items:center;gap:8px}
+.riskRow i{width:10px;height:10px;border-radius:3px;background:#f79b1b}
+.riskRow.narrow i{background:#ec3855}
+.riskRow span{margin-left:auto;font-variant-numeric:tabular-nums}
+#printAdvice{color:#55586a}
+nav.tool{gap:2px}
+nav.tool button{padding-inline:13px}
+@media(max-width:1190px){
+  header .byline,#stage #example{display:none}
+  nav.tool button{padding-inline:10px}
+  #stage #finish{left:10px}
+  #stage #finish .swatch{width:19px;height:19px}
+}
+@media(max-width:1040px){
+  nav.tool button{padding-inline:11px;font-size:13px}
+  nav.tool button i{display:none}
+  #stage #dims{font-size:11.5px}
+  header{gap:7px;padding:0 15px}
+  header button.btn{padding:0 12px}
+}
+@media(max-height:780px){
+  .studioPanel .above{margin-top:11px}
+  .studioPanel .rule{margin:13px 0}
+  .studioPanel h3{margin-top:14px}
+  .studioPanel .note{font-size:12px;margin-top:9px}
+  .studioPanel .layerBox{margin:12px 0}
+  .riskRow{margin-top:8px}
+  .brushes button{padding:10px 0 8px}
+}

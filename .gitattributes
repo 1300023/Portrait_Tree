@@ -1,0 +1,8 @@
+* text=auto
+*.sh text eol=lf
+*.swift text eol=lf
+*.py text eol=lf
+*.icns binary
+*.png binary
+*.svg text linguist-generated=true
+models/canonical_face_model.obj text linguist-vendored=true

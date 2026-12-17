@@ -1,0 +1,48 @@
+#shapePanel .heading{gap:4px}
+#customize{font-size:12.5px}
+#customize.active{font-weight:620}
+aside.personal #photoPanel,aside.personal #settings{display:none}
+.shapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.shapes button{height:clamp(49px,6.6vh,60px);font-size:12px;gap:2px;border-radius:10px}
+.shapes svg{width:26px;height:26px;stroke-width:2}
+#personalPanel{border:0;padding:16px 0 6px}
+#personalPanel .row{margin-top:13px;font-size:13px}
+#personalPanel select,.nameFields input{border:1px solid #dedee9;border-radius:9px;height:35px;font-size:13px;font-weight:510}
+#personalPanel select{min-width:151px}
+#personalPanel select:focus,.nameFields input:focus{border-color:var(--accent);outline:2px solid #6352db1f;outline-offset:0}
+.nameFields{display:grid;grid-template-columns:1fr 72px;gap:10px;margin-top:15px}
+.nameFields label{font-size:13px;min-width:0}
+.nameFields input{padding:0 10px;display:block;margin-top:6px;min-width:0;width:100%;user-select:text;-webkit-user-select:text;cursor:text}
+.nameFields input::placeholder{font-weight:400;color:#9697a6}
+.letterModes{margin-top:15px}
+#letterSizeText,#badgeName{font-weight:550;color:var(--accent);font-size:13px}
+#letter_size{margin-top:10px}
+#letterHint{font-size:12px;line-height:1.35;color:#9e5a1f;margin-top:6px}
+.badgesHeading{padding-top:15px;margin-top:14px;border-top:1px solid var(--line)}
+.badgesHeading h3{margin:0;font-size:14px;font-weight:600}
+#badges{display:flex;gap:6px;margin-top:12px}
+#badges button{flex:1;height:42px;border-radius:10px;color:#565865;border:1px solid #dfdfe8;background:white}
+#badges button:hover{border-color:var(--accent)}
+#badges button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 .45px var(--accent);background:#f5f3ff}
+#badges svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#finishLabel{margin-top:14px}
+@media(max-height:900px){
+ .source{margin:12px 0}
+ #thumb{width:62px;height:62px}
+ .shapes{margin-top:9px}
+ .shapes button{height:51px}
+ #removeRow,#backingRow{margin-top:9px}
+ section{padding-block:clamp(9px,calc(4vh - 21px),14px)}
+}
+@media(max-height:810px){
+ .shapes button{height:46px}
+ .shapes svg{height:23px}
+ #personalPanel .row,.letterModes,.nameFields,#finishLabel{margin-top:9px}
+ #personalPanel{padding-top:10px}
+ #personalPanel select,.nameFields input{height:32px}
+ .badgesHeading{padding-top:11px;margin-top:10px}
+}
+@media(max-width:1100px){
+ #customize{font-size:12px}
+ #shapePanel h2{font-size:15px}
+}

@@ -1,0 +1,30 @@
+# Local environments and build products
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+build/
+dist/
+*.app/
+*.dSYM/
+.DS_Store
+._*
+
+# Model weights and printable examples are distributed in GitHub Releases
+/models/*.onnx
+*.3mf
+*.gcode
+*.gcode.3mf
+/profiles/*.zip
+
+# Local configuration and private material
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.mobileprovision
+/photos/
+/exports/

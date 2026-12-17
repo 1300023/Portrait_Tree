@@ -1,0 +1,5 @@
+Тестовый портрет вымышленного человека для примера в Слепке.
+Встроенный ImageGen, генерация по тексту без фото-образца.
+Файл проекта — assets/portrait.png
+
+Create a single square highly realistic outdoor portrait photograph for a sample input to a Christmas ornament design tool. A fictional 30-year-old woman with expressive brown eyes, defined dark eyebrows, a warm dimpled smile showing teeth, medium-length wavy dark chestnut hair peeking from a rich red ribbed winter knit beanie with a small matching red pompom, matching red chunky scarf, dark charcoal winter coat. She is looking directly at the camera, face very slightly turned, gentle head tilt. Tight, centered head and shoulders composition. Show the complete beanie and pompom with space above, shoulders at bottom. Face large and clear, unobstructed. Beautiful warm directional daylight from left, some side shadows, natural skin, defined curls, high contrast, softly blurred snowy pine forest with a few soft warm distant bokeh lights as background. No falling snow in front of subject. No text, logo or graphics.

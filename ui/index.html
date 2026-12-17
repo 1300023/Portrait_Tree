@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data: 'self' blob:">
+  <title>Слепок</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="personal.css">
+  <link rel="stylesheet" href="variants.css">
+  <script defer src="model.js"></script>
+  <script defer src="studio.js"></script>
+  <script defer src="personal.js"></script>
+  <script defer src="variants.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="37" height="37" viewBox="0 0 42 42" fill="none">
+        <rect width="42" height="42" rx="13" fill="#6554DF"/>
+        <g stroke="white" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 11a3 3 0 1 1 6 0M15 13a11.3 11.3 0 1 0 12 0Z"/>
+        <path d="M10 24c4-5 9-2 12-6 2-2 4-2 7-2M12 29c4-5 10-2 14-7 2-2 4-2 6-2M18 33c3-3 7-1 10-5l4-2"/>
+        </g>
+      </svg>Слепок
+    </div>
+    <span class="byline">Портрет на ёлку</span>
+    <div class="grow"></div>
+    <button class="btn" id="angles"><i data-icon="angles"></i><span>Ракурсы</span></button>
+    <button class="btn" id="variants" aria-haspopup="dialog" disabled><i data-icon="grid"></i>Варианты</button>
+    <button class="plain" id="help" title="Как печатать"><i data-icon="question"></i>Как печатать</button>
+    <span class="separator"></span>
+    <button class="btn" id="exportSVG"><i data-icon="vector"></i>Экспорт SVG</button>
+    <button class="btn primary" id="export3mf"><i data-icon="download"></i>Сохранить 3MF</button>
+  </header>
+
+  <main>
+    <aside>
+      <section id="brushPanel" class="studioPanel">
+        <div class="heading"><h2>Кисти</h2><button class="link done">К модели →</button></div>
+        <h3>Рельеф портрета</h3>
+        <div class="brushes">
+          <button data-brush="raise"><i data-icon="raise"></i>Поднять</button>
+          <button data-brush="lower"><i data-icon="lower"></i>Углубить</button>
+          <button data-brush="smooth"><i data-icon="smooth"></i>Сгладить</button>
+        </div>
+        <h3>Контур человека</h3>
+        <div class="brushes">
+          <button data-brush="erase"><i data-icon="erase"></i>Убрать фон</button>
+          <button data-brush="restore"><i data-icon="restore"></i>Вернуть</button>
+        </div>
+        <div id="brushNote" class="note"></div>
+        <div class="rule"></div>
+        <label class="row" for="brushSize">Диаметр кисти<output id="diameter"></output></label>
+        <input id="brushSize" type="range" min="0.5" max="30" step="0.5" value="6">
+        <label class="row above" for="power">Сила<output id="powerLabel"></output></label>
+        <input id="power" type="range" min="5" max="100" step="5" value="45">
+        <div class="rule"></div>
+        <div class="row"><strong id="strokeCount">Правки</strong><button class="link" id="clearPaint">Сбросить</button></div>
+        <div class="row above history">
+          <button class="btn" id="undo" title="⌘Z"><i data-icon="undo"></i>Отменить</button>
+          <button class="btn" id="redo" title="⇧⌘Z"><i data-icon="redo"></i>Повторить</button>
+        </div>
+        <div class="note">Рисуйте мышью. Колесо меняет масштаб, Shift с перетаскиванием сдвигает кадр. Правки сразу учитываются в модели.</div>
+      </section>
+      <section id="printPanel" class="studioPanel">
+        <div class="heading"><h2>Проверка печати</h2><button class="link done">К модели →</button></div>
+        <label class="row above">Диаметр сопла<select id="nozzle"></select></label>
+        <label class="row above">Высота слоя<select id="layer"></select></label>
+        <label class="row above">Первый слой<select id="firstLayer"></select></label>
+        <div class="layerBox">
+          <label for="slice" class="row">Слой <output id="sliceText">…</output></label>
+          <input type="range" disabled id="slice" min="1" max="1" value="1">
+          <div class="row"><span id="sliceMM"></span><button class="link" id="allLayers">Все слои</button></div>
+        </div>
+        <label class="row switch"><strong>Подсветка зон</strong><input id="showRisks" type="checkbox" checked role="switch"></label>
+        <div class="riskRow"><i></i>Мелкие детали<span id="riskDetail">…</span></div>
+        <div class="riskRow narrow"><i></i>Тонкие участки<span id="riskThin">…</span></div>
+        <div id="printAdvice" class="note" role="status"></div>
+        <div class="rule"></div>
+        <label class="row" for="printHeight">Высота игрушки<output id="printHeightText"></output></label>
+        <input type="range" id="printHeight" min="50" max="170" step="1">
+        <label class="row above" for="printRelief">Высота рельефа<output id="printReliefText"></output></label>
+        <input type="range" id="printRelief" min="0.6" max="6" step="0.1">
+        <div class="note">Размеры меняют модель. Сопло и слой влияют только на симуляцию. Перед печатью проверьте 3MF в слайсере.</div>
+      </section>
+      <section id="photoPanel">
+        <div class="heading"><h2>Фотография</h2><button id="crop" class="link"><i data-icon="crop"></i>Кадрировать</button></div>
+        <div class="source">
+          <img id="thumb" alt="" draggable="false">
+          <div class="grow">
+            <button id="upload" class="btn tinted"><i data-icon="upload"></i>Загрузить фото</button>
+            <div class="hint" id="fileName">JPEG, PNG, HEIC или WebP</div>
+          </div>
+        </div>
+        <label class="row switch" title="Автоматически приблизить самое крупное лицо"><span>Автокадр по лицу</span><input id="auto" type="checkbox" checked role="switch"></label>
+        <label class="row switch" id="removeRow"><span>Удалить фон фото</span><input id="remove" type="checkbox" checked role="switch"></label>
+      </section>
+
+      <section id="shapePanel">
+        <div class="heading"><h2>Форма игрушки</h2><button class="link" id="customize" aria-expanded="false" aria-controls="personalPanel">Имя и декор</button></div>
+        <div class="shapes">
+          <button data-shape="circle" aria-pressed="true">
+            <svg viewBox="0 0 40 40"><path d="M17 8V6a3 3 0 1 1 6 0v2M14 10h12v3a13 13 0 1 1-12 0Z"/><path d="M11 24a9 9 0 0 1 4-7"/></svg>
+            Шар
+          </button>
+          <button data-shape="silhouette" aria-pressed="false">
+            <svg viewBox="0 0 40 40"><path d="M17 8V6a3 3 0 1 1 6 0v2M20 8c-5 0-9 4-9 10 0 5 4 7 4 9-2 2-8 2-10 7a2 2 0 0 0 2 3h26a2 2 0 0 0 2-3c-2-5-8-5-10-7 0-2 4-4 4-9 0-6-4-10-9-10Z"/></svg>
+            Силуэт
+          </button>
+          <button data-shape="oval" aria-pressed="false">
+            <svg viewBox="0 0 40 40"><path d="M17 7V5a3 3 0 1 1 6 0v2"/><ellipse cx="20" cy="22" rx="12" ry="15"/><ellipse cx="20" cy="22" rx="9" ry="12"/></svg>Овал
+          </button>
+          <button data-shape="heart" aria-pressed="false">
+            <svg viewBox="0 0 40 40"><path d="M17 8V5a3 3 0 1 1 6 0v3M20 36C14 30 3 24 3 16a9 9 0 0 1 17-4 9 9 0 0 1 17 4c0 8-11 14-17 20Z"/></svg>Сердце
+          </button>
+          <button data-shape="tree" aria-pressed="false">
+            <svg viewBox="0 0 40 40"><path d="M20 2 9 15h5L5 24h6l-8 9h13v4h8v-4h13l-8-9h6l-9-9h5Z"/><circle cx="20" cy="22" r="7"/></svg>Ёлочка
+          </button>
+          <button data-shape="flake" aria-pressed="false">
+            <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="9"/><path d="M20 11V2m-5 3 5 4 5-4m-5 24v9m-5-3 5-4 5 4M12 15 4 10m0 5 6-1-2-6m20 17 8 5m0-5-6 1 2 6M28 15l8-5m0 5-6-1 2-6M12 25l-8 5m0-5 6 1-2 6"/></svg>Снежинка
+          </button>
+        </div>
+        <div id="sizeControl">
+          <div id="heightPresets" role="group" aria-label="Высота игрушки с ушком в миллиметрах"></div>
+        </div>
+        <label class="row switch" id="backingRow" title="Отключите, чтобы убрать материал вокруг портрета">
+          <span>Подложка игрушки</span><input id="backing" type="checkbox" checked role="switch" aria-describedby="backingHint">
+        </label>
+        <div id="backingHint" hidden></div>
+      </section>
+      <section id="personalPanel" hidden>
+        <div class="heading"><h2>Имя и декор</h2><button id="resetLabel" class="link">Сбросить</button></div>
+        <div class="nameFields">
+          <label>Имя или надпись<input type="text" id="inscription" placeholder="Например, София" maxlength="32" autocomplete="off" spellcheck="false"></label>
+          <label>Год<input type="text" id="year" placeholder="2026" maxlength="4" inputmode="numeric" autocomplete="off"></label>
+        </div>
+        <label class="row">Положение<select id="placement">
+          <option value="bottom">По дуге снизу</option>
+          <option value="top">По дуге сверху</option>
+          <option value="straight">Прямо снизу</option>
+        </select></label>
+        <label class="row">Шрифт<select id="typeface">
+          <option value="sans">Прямой</option>
+          <option value="serif">С засечками</option>
+          <option value="italic">Курсив</option>
+        </select></label>
+        <div class="letterModes panels" role="group" aria-label="Рельеф букв">
+          <button data-lettering="raised">Выпуклые</button>
+          <button data-lettering="engraved">Утопленные</button>
+        </div>
+        <label class="row" for="letter_size">Высота букв<output id="letterSizeText"></output></label>
+        <input id="letter_size" type="range" min="3" max="8" step="0.5">
+        <div id="letterHint" hidden role="status"></div>
+        <div class="heading badgesHeading"><h3>Украшение</h3><span id="badgeName"></span></div>
+        <div id="badges" role="group" aria-label="Украшение">
+          <button data-symbol="none" title="Без декора"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><path d="M7.5 24.5l17-17"/></svg></button>
+          <button data-symbol="bow" title="Бантик"><svg viewBox="0 0 32 32"><path d="M13 13C2 4 2 6 3 17q1 4 10-1m6-3c11-9 11-7 10 4q-1 4-10-1M13 17 6 26l5-1 2 3 3-10 3 10 2-3 5 1-7-9"/><rect x="13" y="12" width="6" height="6" rx="2"/></svg></button>
+          <button data-symbol="snow" title="Снежинка"><svg viewBox="0 0 32 32"><path d="M16 2v28M12 5l4 4 4-4M12 27l4-4 4 4M4 9l24 14M5 14l5-1-1-6m18 11-5 1 1 6M4 23 28 9M9 25l1-6-5-1M23 7l-1 6 5 1"/></svg></button>
+          <button data-symbol="star" title="Звезда"><svg viewBox="0 0 32 32"><path d="m16 2 4.3 8.8L30 12l-7 7 1.6 9.5L16 24l-8.6 4.5L9 19l-7-7 9.7-1.2Z"/></svg></button>
+          <button data-symbol="heart" title="Сердце"><svg viewBox="0 0 32 32"><path d="M16 28C11 24 3 18 3 12c0-8 10-10 13-4 3-6 13-4 13 4 0 6-8 12-13 16Z"/></svg></button>
+        </div>
+        <label class="row" id="badgeRow">Декор<select id="symbol_place">
+          <option value="sides">По краям текста</option>
+          <option value="opposite">Напротив текста</option>
+        </select></label>
+        <button id="finishLabel" class="btn tinted">Готово</button>
+      </section>
+      <section id="settings" data-panel="relief" aria-label="Параметры игрушки">
+        <div class="heading">
+          <div class="panels" role="group" aria-label="Настройки">
+            <button data-section="relief" aria-pressed="true">Рельеф</button>
+            <button data-section="rim" aria-pressed="false">Ободок</button>
+            <button data-section="sizes" aria-pressed="false">Размеры</button>
+          </div>
+          <button id="reset" title="Сбросить настройки этого раздела" aria-label="Сбросить настройки этого раздела" class="icon"><i data-icon="reset"></i></button>
+        </div>
+        <label class="row" id="styleRow">Стиль
+          <select id="reliefStyle">
+            <option value="portrait">Портрет</option>
+            <option value="cameo">Барельеф</option>
+            <option value="classic">Классика</option>
+          </select>
+        </label>
+        <div id="rims" role="group" aria-label="Узор ободка"></div>
+        <div id="rimHint"></div>
+        <div id="sliders"></div>
+        <div id="faceHint" hidden></div>
+      </section>
+      <footer><i data-icon="lock"></i>Фото обрабатывается на этом Mac</footer>
+    </aside>
+    <div id="stage" data-view="model">
+      <div id="scene">
+        <canvas id="canvas"></canvas>
+        <img id="vector" class="plane" alt="Векторный портрет" draggable="false">
+        <img id="photo" class="plane" alt="Исходная фотография" draggable="false">
+        <div id="editSurface"><img id="editImage" alt="Редактор портрета" draggable="false"><canvas id="marks"></canvas><div id="brushCursor" hidden></div></div>
+      </div>
+      <nav class="tool">
+        <button data-tab="model" aria-pressed="true"><i data-icon="cube"></i>3D-модель</button>
+        <button data-tab="edit"><i data-icon="brush"></i>Кисти</button>
+        <button data-tab="print"><i data-icon="printer"></i>Печать</button>
+        <button data-tab="vector"><i data-icon="vector"></i>Вектор</button>
+        <button data-tab="photo"><i data-icon="image"></i>Фото</button>
+      </nav>
+      <button id="full" class="icon tool" title="Скрыть или показать настройки"><i data-icon="expand"></i></button>
+      <div id="example"><i data-icon="image"></i>Пример</div>
+      <div class="tool" id="zoom">
+        <button class="icon" id="minus" title="Уменьшить"><i data-icon="minus"></i></button>
+        <button id="percent" title="Масштаб 100%">100%</button>
+        <button class="icon" id="plus" title="Увеличить"><i data-icon="plus"></i></button>
+        <span class="separator"></span>
+        <button class="icon" id="fit" title="Сбросить поворот и масштаб"><i data-icon="center"></i></button>
+      </div>
+      <div id="finish" class="tool">
+        <div id="palette"></div>
+        <span class="separator"></span>
+        <button class="icon" id="sun" title="Направление света"><i data-icon="sun"></i></button>
+        <div id="lighting" class="tool" hidden><label>Направление света<input id="light" type="range" min="-180" max="180" value="-40"></label></div>
+      </div>
+      <div id="vectorTool" class="tool">
+        <select id="style" aria-label="Вид SVG"><option value="tone">По тонам</option><option value="height">По высоте</option></select>
+        <span class="separator"></span>
+        <select id="levels" aria-label="Число уровней"></select>
+      </div>
+      <div id="dims"></div>
+      <div id="alert" hidden></div>
+      <div id="toast" role="status" hidden></div>
+      <div id="busy" hidden><span class="spinner"></span><span id="status"></span></div>
+    </div>
+  </main>
+  <div id="dropbox" hidden><i data-icon="upload"></i>Перетащите фото сюда</div>
+
+  <dialog id="variantDialog" aria-labelledby="variantTitle">
+    <div class="variantHead">
+      <h1 id="variantTitle" tabindex="-1" autofocus>Варианты игрушки</h1>
+      <div class="panels" role="group" aria-label="Что сравнить">
+        <button data-set="mix">Подборка</button>
+        <button data-set="shapes">Формы</button>
+        <button data-set="rims">Ободки</button>
+        <button data-set="styles">Рельеф</button>
+        <button data-set="picked" disabled>Выбранные</button>
+      </div>
+      <button id="remix" class="link"><i data-icon="reset"></i>Ещё сочетания</button>
+      <div id="pickedPages" hidden>
+        <button id="prevPicked" class="icon" aria-label="Назад">←</button>
+        <span id="pickedPage"></span>
+        <button id="nextPicked" class="icon" aria-label="Далее">→</button>
+      </div>
+      <div class="grow"></div>
+      <button id="closeVariants" class="icon" aria-label="Закрыть без изменений"><i data-icon="close"></i></button>
+    </div>
+    <div class="variantTools">
+      <span id="variantStatus" role="status"></span>
+      <div class="grow"></div>
+      <label for="variantLight"><i data-icon="sun"></i>Свет</label>
+      <input id="variantLight" type="range" min="-180" max="180" step="1" value="-40">
+      <span class="separator"></span>
+      <button class="icon" id="variantsMinus" title="Уменьшить"><i data-icon="minus"></i></button>
+      <button id="variantPercent" title="Вернуть исходный масштаб">100%</button>
+      <button class="icon" id="variantsPlus" title="Увеличить"><i data-icon="plus"></i></button>
+      <button class="icon" id="variantsHome" title="Вернуть исходный вид"><i data-icon="center"></i></button>
+    </div>
+    <div id="variantGrid" aria-label="Сравнение моделей"></div>
+    <div class="variantFoot">
+      <label id="selectVariants"><input id="allVariants" type="checkbox">Все на экране</label>
+      <span id="variantCount" aria-live="polite"></span>
+      <button id="clearPicks" class="link" hidden>Снять выбор</button>
+      <div class="grow"></div>
+      <select id="variantFormat" aria-label="Формат файлов">
+        <option value="3mf">3MF</option>
+        <option value="svg">SVG по тонам</option>
+        <option value="layers">SVG по высоте</option>
+        <option value="all">3MF + оба SVG</option>
+      </select>
+      <button id="saveVariants" class="btn primary" disabled><i data-icon="download"></i>Сохранить в папку</button>
+    </div>
+    <div id="batchInfo" hidden>
+      <span id="batchText" role="status"></span>
+      <button class="link" id="revealVariants" hidden>Показать в Finder</button>
+      <button class="link" id="stopVariants" hidden>Остановить</button>
+      <button class="icon" id="hideBatchInfo" aria-label="Скрыть сообщение"><i data-icon="close"></i></button>
+    </div>
+  </dialog>
+
+  <dialog id="angleDialog">
+    <div class="heading"><h1>Ракурсы лица</h1><button class="icon close"><i data-icon="close"></i></button></div>
+    <p>Выберите или перетащите сюда до четырёх фото того же человека. Подойдут повороты головы влево и вправо на 15–40° с похожим выражением лица.</p>
+    <div id="viewRows"></div>
+    <button class="btn tinted" id="addViews"><i data-icon="plus"></i>Добавить ракурсы</button>
+    <div id="viewFeedback" role="status"></div>
+    <div id="mixBox">
+      <label class="row" for="mix">Влияние ракурсов<output id="mixText"></output></label>
+      <input type="range" id="mix" min="0" max="100" value="80" step="5">
+    </div>
+    <div class="note">Основной снимок задаёт выражение лица. Дополнительные уточняют глубину в стилях «Портрет» и «Барельеф». При смене основного фото ракурсы и штрихи сбросятся.</div>
+    <div class="row"><span class="viewState"></span><button class="btn primary close">Готово</button></div>
+  </dialog>
+  <dialog id="guide">
+    <div class="heading"><h1>Как напечатать игрушку</h1><button class="icon close"><i data-icon="close"></i></button></div>
+    <h3>1. Выберите крупный портрет</h3>
+    <p>Возьмите резкое фото с ровно освещённым лицом. Автокадр приблизит самое крупное лицо. Чтобы выбрать другого человека или оставить в кадре шапку, нажмите «Кадрировать» и измените границы.</p>
+    <p>Для уточнения формы нажмите «Ракурсы». Выберите одиночные портреты одного человека при разных поворотах головы. Программа не проверяет личность. При необходимости уберите лишние снимки.</p>
+    <h3>2. Проверьте рельеф</h3>
+    <p>«Портрет» сохраняет мягкие переходы на лице. «Барельеф» подчёркивает контуры, как на медали. «Классика» повторяет прежнюю обработку. Если черты распознаны неуверенно, программа использует общую карту глубины.</p>
+    <p>Усильте «Черты лица», чтобы выделить глаза, брови, нос и губы. «Фактура» регулирует мелкие детали по всей модели. «Сглаживание» смягчает кожу, волосы и складки одежды.</p>
+    <p>На вкладке «Ободок» выберите образец. Чем шире рамка, тем крупнее узор и тем меньше места для лица. Для снежинок и цветов попробуйте 7–8 мм. Рисунок входит в 3MF и оба вида SVG.</p>
+    <p>Нажмите «Имя и декор» рядом с выбором формы. Введите имя, год или короткое пожелание. Можно оставить только украшение. Длинные надписи уменьшаются автоматически. Мелкие буквы проверьте во вкладке «Печать».</p>
+    <p>Нажмите «Варианты», чтобы увидеть несколько моделей из одного фото. Для сравнения поворачивайте их мышью. Отметьте нужные модели и нажмите «Сохранить в папку». Чтобы продолжить работу с одной из них, нажмите «Открыть» под ней.</p>
+    <p>Отключите «Подложка игрушки», чтобы вырезать фон насквозь. У шара останется рамка. Чтобы получить силуэт без бортика, выберите «Без узора». Для вырезов программа автоматически отделяет человека от фона.</p>
+    <p>Потяните мышью, чтобы повернуть модель. Колесо меняет масштаб, Shift с перетаскиванием сдвигает вид. Двойной щелчок возвращает исходный ракурс. Палитра и свет меняют только предпросмотр.</p>
+    <p>Под выбором формы задайте «Высоту с ушком». Выберите готовый размер или введите от 50 до 170 мм. Для детального портрета начните со 120 мм. Модель автоматически вписывается в окно, её реальные размеры видны внизу справа.</p>
+    <p>В разделе «Размеры» отдельно настраиваются основа, рельеф и отверстие. Толщина игрушки складывается из основы и рельефа. Оценка глубины по фото может быть неточной.</p>
+    <p>«Кисти» позволяют поднять, углубить или сгладить участок портрета, убрать и вернуть фон. Отменяйте штрихи кнопками или ⌘Z. Оценивайте результат вместе с рамкой во вкладке «3D-модель».</p>
+    <p>Во вкладке «Печать» оранжевым отмечены детали, которые могут потерять высоту, красным — узкие участки. Укажите высоту первого и последующих слоёв как в своём профиле. Двигайте ползунок для просмотра срезов. Симуляция приближённая. Для экспорта всегда используется полная модель.</p>
+    <h3>3. Сохраните 3MF</h3>
+    <p>Откройте как модель в слайсере, выберите свой принтер и один пластик. Оставьте плоскую сторону на столе, портретом вверх. Начните со слоя 0,08–0,12 мм для сопла 0,4 мм, если ваш профиль это допускает. Проверьте мелкие детали по слоям перед печатью.</p>
+    <h3>Зачем нужен SVG</h3>
+    <p>«По тонам» сохраняет свет и тени фотографии в виде векторных областей. «По высоте» создаёт вложенные сечения с отметками Z в миллиметрах. 3MF строится прямо по плавной поверхности независимо от числа тонов SVG.</p>
+  </dialog>
+  <dialog id="cropDialog">
+    <div class="heading"><h1>Кадрирование</h1><button class="icon close"><i data-icon="close"></i></button></div>
+    <p>Потяните за уголки или выделите новый кадр мышью. После применения ручного кадра автокадр выключится.</p>
+    <div id="cropBox"><img id="original" alt="Фото" draggable="false"><div id="bounds"><b data-handle="nw"></b><b data-handle="ne"></b><b data-handle="sw"></b><b data-handle="se"></b></div></div>
+    <div class="row"><button id="uncrop" class="plain">Весь кадр</button><button id="apply" class="btn primary">Применить</button></div>
+  </dialog>
+  <dialog id="svgDialog">
+    <div class="heading"><h1>Экспорт SVG</h1><button class="icon close"><i data-icon="close"></i></button></div>
+    <p>Векторные контуры в натуральную величину, без встроенной фотографии.</p>
+    <label class="choice"><input name="mode" type="radio" value="tone"><span><strong>Портрет по тонам</strong><small>Для редактирования света и теней в векторном редакторе.</small></span></label>
+    <label class="choice"><input name="mode" type="radio" value="height"><span><strong>Слои по высоте</strong><small>Вложенные сечения рельефа с высотой Z в миллиметрах.</small></span></label>
+    <label class="row">Количество уровней<select id="exportLevels"></select></label>
+    <div class="row"><button id="inspect" class="plain">Посмотреть</button><button id="saveSVG" class="btn primary"><i data-icon="download"></i>Сохранить SVG</button></div>
+  </dialog>
+</body>
+</html>
